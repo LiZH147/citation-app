@@ -161,6 +161,7 @@ export default function Converter({ t, lang = "zh", initialFormat, embedded = fa
       setError(null);
       return;
     }
+    if (!isReady) return; // CSL 模板未注册完时转换非 APA 格式会报错，等就绪后本 effect 会重跑
     const cacheKey = `${input}||${outFormat}`;
     const cached = outputCache.current.get(cacheKey);
     if (cached) { setOutput(cached); setError(null); return; }
@@ -186,7 +187,7 @@ export default function Converter({ t, lang = "zh", initialFormat, embedded = fa
       }
     }, 400);
     return () => clearTimeout(timer);
-  }, [input, outFormat, t]);
+  }, [input, outFormat, t, isReady]);
 
   // 视图格式输出（格式对照标签）
   useEffect(() => {
@@ -198,6 +199,7 @@ export default function Converter({ t, lang = "zh", initialFormat, embedded = fa
       setViewOutput(output);
       return;
     }
+    if (!isReady) return;
     setIsConverting(true);
     try {
       const fmt = viewFormat as OutputFormat;
@@ -217,7 +219,7 @@ export default function Converter({ t, lang = "zh", initialFormat, embedded = fa
     } finally {
       setIsConverting(false);
     }
-  }, [input, viewFormat, outFormat, output, t.outputPlaceholder]);
+  }, [input, viewFormat, outFormat, output, t.outputPlaceholder, isReady]);
 
   const hasResult = !!viewOutput && !viewOutput.includes("italic");
 
@@ -278,6 +280,7 @@ export default function Converter({ t, lang = "zh", initialFormat, embedded = fa
     setError(null);
     try {
       const { cslItems, sourceName } = await lookupDOI(doiInput.trim());
+      await initCSL(); // 模板未注册完时 citeFromCSLJSON 非 APA 格式会抛错
       const result = citeFromCSLJSON(cslItems, outFormat);
       setOutput(result);
       setInput(`# ${sourceName}\n# DOI: ${doiInput.trim()}\n${JSON.stringify(cslItems[0], null, 2)}`);

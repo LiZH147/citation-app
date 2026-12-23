@@ -10,6 +10,7 @@ import "@citation-js/plugin-bibtex";
 import "@citation-js/plugin-csl";
 
 let cslInitialized = false;
+let cslInitPromise: Promise<boolean> | null = null;
 
 /** 注册的 CSL 模板：模板名 → public/ 下的文件（"apa" 为 citation-js 内置模板）。 */
 export const CSL_TEMPLATES = {
@@ -23,42 +24,48 @@ export const CSL_TEMPLATES = {
 export type CslTemplateName = keyof typeof CSL_TEMPLATES | "apa";
 
 /** 初始化 CSL 模板和中文语言包（单例） */
-export async function initCSL(): Promise<boolean> {
-  if (cslInitialized) return true;
+export function initCSL(): Promise<boolean> {
+  if (cslInitialized) return Promise.resolve(true);
+  if (cslInitPromise) return cslInitPromise;
+  cslInitPromise = (async () => {
+    const config = plugins.config.get("@csl");
+    if (!config) return false;
 
-  const config = plugins.config.get("@csl");
-  if (!config) return false;
-
-  // 中文语言包：GB/T 7714 输出需要；失败也不阻塞英文模板注册。
-  try {
-    const resLocale = await fetch(
-      "https://raw.githubusercontent.com/citation-style-language/locales/master/locales-zh-CN.xml"
-    );
-    if (resLocale.ok) {
-      config.locales.add("zh-CN", await resLocale.text());
-    }
-  } catch {
-    // 离线或上游不可达时继续：英文模板不受影响。
-  }
-
-  // 注册全部 CSL 模板；单个文件失败不影响其余模板。
-  const results = await Promise.allSettled(
-    (Object.entries(CSL_TEMPLATES) as [string, string][]).map(
-      async ([name, path]) => {
-        const res = await fetch(path);
-        if (!res.ok) throw new Error(`${path}: HTTP ${res.status}`);
-        return [name, await res.text()] as const;
+    // 中文语言包与模板并行拉取，且语言包已本地化到 public/：
+    // 之前走 GitHub raw 且串行在模板之前，慢的时候用户在模板
+    // 就绪前转换非 APA 格式（如指南页预设的 Chicago）会报错。
+    const localePromise = (async () => {
+      try {
+        const resLocale = await fetch("/locales-zh-CN.xml");
+        if (resLocale.ok) {
+          config.locales.add("zh-CN", await resLocale.text());
+        }
+      } catch {
+        // 离线或上游不可达时继续：英文模板不受影响。
       }
-    )
-  );
-  for (const r of results) {
-    if (r.status === "fulfilled") {
-      config.templates.add(r.value[0], r.value[1]);
-    }
-  }
+    })();
 
-  cslInitialized = true;
-  return true;
+    // 注册全部 CSL 模板；单个文件失败不影响其余模板。
+    const results = await Promise.allSettled(
+      (Object.entries(CSL_TEMPLATES) as [string, string][]).map(
+        async ([name, path]) => {
+          const res = await fetch(path);
+          if (!res.ok) throw new Error(`${path}: HTTP ${res.status}`);
+          return [name, await res.text()] as const;
+        }
+      )
+    );
+    for (const r of results) {
+      if (r.status === "fulfilled") {
+        config.templates.add(r.value[0], r.value[1]);
+      }
+    }
+    await localePromise;
+
+    cslInitialized = true;
+    return true;
+  })();
+  return cslInitPromise;
 }
 
 /** 解析 APA 文本为 CSL-JSON 条目（启发式） */
