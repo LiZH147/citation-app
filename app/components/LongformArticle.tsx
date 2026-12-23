@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { LongformPage } from "@/app/lib/longform/types";
 import { SITE_URL, absoluteUrl } from "@/app/lib/seo";
 
@@ -10,9 +11,11 @@ interface Props {
   page: LongformPage;
   lang: string;
   related: RelatedLink[];
+  /** 首屏工具插槽（内嵌转换器），渲染在 intro/更新时间与蓝色 CTA 之后、正文之前。 */
+  children?: ReactNode;
 }
 
-export default function LongformArticle({ page, lang, related }: Props) {
+export default function LongformArticle({ page, lang, related, children }: Props) {
   const isZh = lang === "zh";
   const url = absoluteUrl(`/${lang}/${page.slug}`);
 
@@ -73,19 +76,21 @@ export default function LongformArticle({ page, lang, related }: Props) {
         <time dateTime={page.updated}>{page.updated}</time>
       </p>
 
-      <div className="bg-blue-50 border border-blue-200 rounded-xl px-5 py-4 mb-10">
+      <div className="bg-blue-50 border border-blue-200 rounded-xl px-5 py-4 mb-6">
         <p className="text-sm text-blue-900 leading-relaxed mb-3">
           {isZh
             ? "不想手动改格式？把文献粘贴进转换器，直接得到排好格式的结果，全程在浏览器本地完成。"
             : "Don't want to reformat by hand? Paste your references into the converter and get a formatted result — processed entirely in your browser."}
         </p>
         <a
-          href={`/${lang}#converter`}
+          href="#converter"
           className="inline-flex items-center gap-2 bg-blue-600 text-white text-sm font-bold px-5 py-2.5 rounded-lg hover:bg-blue-700 transition-colors"
         >
           {page.ctaPrimary}
         </a>
       </div>
+
+      {children && <div className="mb-10">{children}</div>}
 
       {page.sections.map((section, si) => (
         <section key={si} className="mb-10">
@@ -175,7 +180,7 @@ export default function LongformArticle({ page, lang, related }: Props) {
             : "Input BibTeX, APA text, a DOI or an arXiv link. Output APA, MLA, Chicago, Harvard, IEEE, BibTeX and GB/T 7714. Nothing is uploaded, no signup."}
         </p>
         <a
-          href={`/${lang}#converter`}
+          href="#converter"
           className="inline-flex items-center gap-2 bg-white text-slate-900 text-sm font-bold px-6 py-3 rounded-xl hover:bg-blue-50 transition-colors"
         >
           {page.ctaSecondary}

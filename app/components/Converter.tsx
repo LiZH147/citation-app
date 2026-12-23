@@ -13,6 +13,13 @@ import {
 type OutputFormat = "gb7714" | "apa" | "mla" | "chicago-author-date" | "harvard" | "ieee";
 type ViewFormat = OutputFormat | "bibtex";
 
+/**
+ * 指南页内嵌时按 slug 预设的初始格式。BibTeX 不是下拉框里的 OutputFormat，
+ * 只是对照视图（ViewFormat），所以这里用 ViewFormat：传 "bibtex" 时下拉框
+ * 保持语言默认格式、对照视图切到 BibTeX，与用户手动点 BibTeX 标签一致。
+ */
+export type ConverterInitialFormat = ViewFormat;
+
 /** 模板名 → 输出格式标签（与 CSL_TEMPLATES 的注册名一致；"apa" 为 citation-js 内置模板）。 */
 const FORMAT_LABELS: Record<OutputFormat, string> = {
   gb7714: "GB/T 7714",
@@ -29,7 +36,14 @@ const FORMATS_BY_LANG: Record<string, OutputFormat[]> = {
   en: ["apa", "mla", "chicago-author-date", "harvard", "ieee", "gb7714"],
 };
 
-interface Props { t: Translations; lang?: string; }
+interface Props {
+  t: Translations;
+  lang?: string;
+  /** 初始输出格式（指南页按 slug 预设）；未传时行为与首页一致。 */
+  initialFormat?: ConverterInitialFormat;
+  /** 内嵌在指南页正文列宽内时去掉首页的大容器宽度与上下留白。 */
+  embedded?: boolean;
+}
 
 // ─── localStorage 历史记录 ───────────────────────────
 
@@ -49,14 +63,22 @@ function saveHistory(items: HistoryItem[], limit = FREE_HISTORY_LIMIT) {
 
 // ─── 组件 ──────────────────────────────────────────────
 
-export default function Converter({ t, lang = "zh" }: Props) {
+export default function Converter({ t, lang = "zh", initialFormat, embedded = false }: Props) {
   const isEn = lang === "en";
-  const formats = FORMATS_BY_LANG[lang] ?? FORMATS_BY_LANG.zh;
+  const baseFormats = FORMATS_BY_LANG[lang] ?? FORMATS_BY_LANG.zh;
+  // zh 下拉框默认只有 gb7714/apa；指南页预设了 mla/chicago 等格式时把该格式
+  // 补进选项，否则受控 select 的 value 不在选项里会显示为空。
+  const formats =
+    initialFormat && initialFormat !== "bibtex" && !baseFormats.includes(initialFormat)
+      ? [...baseFormats, initialFormat]
+      : baseFormats;
   const defaultFormat: OutputFormat = isEn ? "apa" : "gb7714";
+  const initialOutFormat: OutputFormat =
+    initialFormat && initialFormat !== "bibtex" ? initialFormat : defaultFormat;
   const [input, setInput] = useState("");
   const [output, setOutput] = useState(placeholder(t.outputPlaceholder));
-  const [outFormat, setOutFormat] = useState<OutputFormat>(defaultFormat);
-  const [viewFormat, setViewFormat] = useState<ViewFormat>(defaultFormat);
+  const [outFormat, setOutFormat] = useState<OutputFormat>(initialOutFormat);
+  const [viewFormat, setViewFormat] = useState<ViewFormat>(initialFormat ?? defaultFormat);
   const [viewOutput, setViewOutput] = useState(placeholder(t.outputPlaceholder));
   const [isReady, setIsReady] = useState(false);
   const [isConverting, setIsConverting] = useState(false);
@@ -373,7 +395,7 @@ export default function Converter({ t, lang = "zh" }: Props) {
   };
 
   return (
-    <section id="converter" className="max-w-6xl mx-auto px-4 py-8 md:py-12">
+    <section id="converter" className={embedded ? "w-full" : "max-w-6xl mx-auto px-4 py-8 md:py-12"}>
       <div className="bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
         {/* ── 顶部工具栏 ── */}
         <div className="flex flex-wrap items-center justify-between gap-3 p-4 md:p-6 border-b border-slate-100 bg-slate-50/50">

@@ -136,6 +136,7 @@ export interface Translations {
   footerQuickLinks: string;
   footerDisclaimer: string;
   footerDisclaimerText: string;
+  footerContact: string;
 
   // Not found
   notFoundTitle: string;
@@ -357,6 +358,7 @@ const zh: Translations = {
   footerDisclaimer: "免责声明",
   footerDisclaimerText:
     "本工具仅供参考，请以学校或期刊的官方格式要求为准。GB/T 7714-2015 标准内容版权归国家标准化管理委员会所有。我们不收集、存储或传输您的任何数据。",
+  footerContact: "联系邮箱",
 
   notFoundTitle: "页面未找到",
   notFoundDesc:
@@ -577,6 +579,7 @@ Example BibTeX:
   footerDisclaimer: "Disclaimer",
   footerDisclaimerText:
     "This tool is for reference only. Please consult your institution's or journal's official formatting guidelines. GB/T 7714-2015 content copyright belongs to SAC. We do not collect, store, or transmit any of your data.",
+  footerContact: "Contact",
 
   notFoundTitle: "Page Not Found",
   notFoundDesc:
