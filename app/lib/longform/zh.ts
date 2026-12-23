@@ -132,7 +132,7 @@ const zh: LongformSet = {
   "apa-to-gb7714": {
     slug: "apa-to-gb7714",
     keyword: "APA 转 GB/T 7714",
-    title: "APA 转 GB/T 7714：作者与年份改法",
+    title: "APA 转 GB/T 7714 转换器 — 免费在线生成国标引用",
     description:
       "APA 转 GB/T 7714 的关键在作者串与年份位置。逐项对照替换分隔符、补 [J]/[M] 标识码、区分 en dash 与短横，附三种成品范例。",
     h1: "APA 转 GB/T 7714：逐项对照表",
@@ -236,7 +236,7 @@ const zh: LongformSet = {
   "gb7714-format": {
     slug: "gb7714-format",
     keyword: "GB/T 7714-2015 格式",
-    title: "GB/T 7714-2015 格式：标识码与著录项",
+    title: "GB/T 7714 引用生成器 — 免费生成国标参考文献",
     description:
       "GB/T 7714-2015 格式速查：十五个文献类型标识码、载体标识、四类成品范例，以及顺序编码制与著者-出版年制的区别和标点细节。",
     h1: "GB/T 7714-2015 格式：一页看懂",
@@ -469,7 +469,7 @@ const zh: LongformSet = {
   "doi-to-gb7714": {
     slug: "doi-to-gb7714",
     keyword: "DOI 转参考文献格式",
-    title: "DOI 转参考文献格式：Crossref 字段补全",
+    title: "DOI 引用生成器 — 免费转 GB/T 7714 参考文献",
     description:
       "DOI 转参考文献格式靠 Crossref 反查书目信息，中文期刊、学位论文等四类常拿不全。附字段映射表、缺失字段的应对办法与 DOI 的正确位置。",
     h1: "DOI 转参考文献格式：字段从哪来",
