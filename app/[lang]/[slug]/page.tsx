@@ -8,6 +8,7 @@ import Header from "@/app/components/Header";
 import Footer from "@/app/components/Footer";
 import LanguageSwitcher from "@/app/components/LanguageSwitcher";
 import LongformArticle from "@/app/components/LongformArticle";
+import Converter, { type ConverterInitialFormat } from "@/app/components/Converter";
 
 type Params = { lang: string; slug: string };
 
@@ -91,9 +92,28 @@ export default async function LongformPageRoute({
         showHero={false}
       />
       <main className="flex-1">
-        <LongformArticle page={page} lang={lang} related={related} />
+        <LongformArticle page={page} lang={lang} related={related}>
+          <Converter t={t} lang={lang} initialFormat={initialFormatForSlug(slug)} embedded />
+        </LongformArticle>
       </main>
       <Footer t={t} />
     </div>
   );
+}
+
+/**
+ * 按 slug 预设内嵌转换器的初始输出格式，让用户落地即可粘贴转换（首屏即工具）。
+ * batch-convert-bibtex 不预设：批量粘贴 .bib 的目标通常是排好格式的参考文献，
+ * 用语言默认格式（en=APA、zh=GB/T 7714）比 BibTeX 对照视图更顺手。
+ */
+function initialFormatForSlug(slug: string): ConverterInitialFormat | undefined {
+  if (slug.endsWith("to-apa")) return "apa";
+  if (slug.endsWith("to-mla")) return "mla";
+  if (slug.endsWith("to-chicago")) return "chicago-author-date";
+  if (slug.endsWith("to-harvard")) return "harvard";
+  if (slug.endsWith("to-ieee")) return "ieee";
+  if (slug.endsWith("to-gb7714")) return "gb7714";
+  if (slug.endsWith("to-bibtex")) return "bibtex";
+  if (slug === "gb7714-format" || slug === "zotero-gb7714") return "gb7714";
+  return undefined;
 }

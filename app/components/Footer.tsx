@@ -14,6 +14,12 @@ export default function Footer({ t }: Props) {
           <div>
             <h4 className="text-white font-bold mb-3 text-sm">{t.footerAbout}</h4>
             <p className="text-xs leading-relaxed">{t.footerDesc}</p>
+            <p className="text-xs mt-3">
+              {t.footerContact}:{" "}
+              <a href="mailto:hello@convertgb.shop" className="underline hover:text-white transition-colors">
+                hello@convertgb.shop
+              </a>
+            </p>
           </div>
           <div>
             <h4 className="text-white font-bold mb-3 text-sm">{t.footerQuickLinks}</h4>
