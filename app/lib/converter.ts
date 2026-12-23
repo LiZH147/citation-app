@@ -57,7 +57,18 @@ export function initCSL(): Promise<boolean> {
     );
     for (const r of results) {
       if (r.status === "fulfilled") {
-        config.templates.add(r.value[0], r.value[1]);
+        // citeproc 的 chicago-16 页码缩略在浏览器打包后会抛
+        // "Cannot read properties of null (reading '2')"（Node 下正常），
+        // 导致 Chicago 转换全灭。minimal-two 输出同为 436–44 式缩略，
+        // 仅个别跨百页码与 CMOS 略有出入，换取可用性。
+        const xml =
+          r.value[0] === "chicago-author-date"
+            ? r.value[1].replace(
+                'page-range-format="chicago-16"',
+                'page-range-format="minimal-two"'
+              )
+            : r.value[1];
+        config.templates.add(r.value[0], xml);
       }
     }
     await localePromise;
