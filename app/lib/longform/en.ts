@@ -2260,7 +2260,7 @@ const en: LongformSet = {
   "apa-to-chicago": {
     slug: "apa-to-chicago",
     keyword: "APA to Chicago",
-    title: "APA to Chicago: Author-Date, Rebuilt",
+    title: "APA to Chicago Converter — Free Author-Date (17th ed.)",
     description:
       "APA to Chicago: paste the APA list and get Chicago 17th author-date back. Initials stay initials, and the DOI link must come off first.",
     h1: "APA to Chicago: Turning an APA List Into Author-Date References",
@@ -2365,7 +2365,7 @@ const en: LongformSet = {
   "apa-to-harvard": {
     slug: "apa-to-harvard",
     keyword: "APA to Harvard",
-    title: "APA to Harvard: Cite Them Right in Practice",
+    title: "APA to Harvard Converter — Free, Cite Them Right 11th",
     description:
       "APA to Harvard (Cite Them Right 11th): the & becomes and, the title takes quotes, and (LeCun et al., 2015) turns into a three-author in-text citation.",
     h1: "APA to Harvard: Reference List Conversion in Practice",
@@ -2468,7 +2468,7 @@ const en: LongformSet = {
   "apa-to-ieee": {
     slug: "apa-to-ieee",
     keyword: "APA to IEEE",
-    title: "APA to IEEE: Author-Date to Numbered [1]",
+    title: "APA to IEEE Converter — Free, Numbered [1] in Citation Order",
     description:
       "APA to IEEE: paste APA text and get numbered [1] references in citation order — what the parser keeps, what it drops, and how to renumber.",
     h1: "APA to IEEE: Turning Author-Date References Into Numbers",
